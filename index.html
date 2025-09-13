@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmAid NGO - SMS Scheduler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 50%, #7fb069 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Auth Screens */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .auth-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .auth-title {
+            color: #2d5a27;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .auth-subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2d5a27;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4a7c59;
+            box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 90, 39, 0.3);
+        }
+
+        .auth-link {
+            color: #4a7c59;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .user-badge {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 6px;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d5a27;
+            transform: translateY(-1px);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #4a7c59;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d5a27;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .form-container {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            width: auto;
+            padding: 12px 24px;
+            margin-bottom: 0;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            color: #fff;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #4a7c59;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-title {
+            color: #2d5a27;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-sent { background: #d1ecf1; color: #0c5460; }
+        .status-delivered { background: #d4edda; color: #155724; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+        .status-pending { background: #fff3cd; color: #856404; }
+
+        .sms-compose {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .char-counter {
+            text-align: right;
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .tracking-panel {
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+            border: 2px solid #4a7c59;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tracking-title {
+            color: #2d5a27;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .database-info {
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                padding: 4px;
+            }
+            
+            .tab-btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">🌾</div>
+            <h2 class="auth-title">FarmAid NGO</h2>
+            <p class="auth-subtitle">SMS Scheduler for Farmers</p>
+            
+            <div class="alert alert-danger" id="loginError">Invalid credentials!</div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">NGO Email</label>
+                    <input type="email" id="loginEmail" required placeholder="Enter your NGO email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn">🔐 Login to Dashboard</button>
+            </form>
+            
+            <p>New NGO? <a href="#" class="auth-link" onclick="showRegister()">Register here</a></p>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="registerScreen" class="auth-container" style="display: none;">
+        <div class="auth-card">
+            <div class="auth-logo">🌾</div>
+            <h2 class="auth-title">Register NGO</h2>
+            <p class="auth-subtitle">Join FarmAid Platform</p>
+            
+            <div class="alert alert-success" id="registerSuccess">NGO registered successfully!</div>
+            <div class="alert alert-danger" id="registerError">Registration failed!</div>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="ngoName">NGO Name</label>
+                    <input type="text" id="ngoName" required placeholder="Enter NGO name">
+                </div>
+                <div class="form-group">
+                    <label for="ngoEmail">NGO Email</label>
+                    <input type="email" id="ngoEmail" required placeholder="ngo@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="ngoPhone">Contact Number</label>
+                    <input type="tel" id="ngoPhone" required placeholder="+91XXXXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label for="ngoRegion">Working Region</label>
+                    <input type="text" id="ngoRegion" required placeholder="State, Country">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" required placeholder="Create password">
+                </div>
+                <button type="submit" class="btn">🌾 Register NGO</button>
+            </form>
+            
+            <p>Already have account? <a href="#" class="auth-link" onclick="showLogin()">Login here</a></p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="app-container">
+        <div class="container">
+            <div class="header">
+                <div class="header-top">
+                    <div>
+                        <h1>🌾 FarmAid NGO Dashboard</h1>
+                        <p style="color: #666; margin: 0;">SMS Communication Platform for Farmers</p>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-badge" id="ngoName">NGO Name</div>
+                        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="showTab('dashboard')">📊 Dashboard</button>
+                <button class="tab-btn" onclick="showTab('farmers')">👨‍🌾 Farmers</button>
+                <button class="tab-btn" onclick="showTab('sms')">📱 Send SMS</button>
+                <button class="tab-btn" onclick="showTab('tracking')">📈 SMS Tracking</button>
+                <button class="tab-btn" onclick="showTab('database')">💾 Database</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <h3 style="margin-bottom: 1.5rem; color: #2d5a27;">📊 NGO Dashboard</h3>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalFarmers">0</div>
+                        <div class="stat-label">👨‍🌾 Farmers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="todaySMS">0</div>
+                        <div class="stat-label">📱 SMS Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="deliveryRate">0%</div>
+                        <div class="stat-label">📈 Success Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalMessages">0</div>
+                        <div class="stat-label">💬 Total Messages</div>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <h4 style="color: #2d5a27; margin-bottom: 1rem;">🚀 Quick Actions</h4>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="showTab('sms')">📱 Send SMS</button>
+                        <button class="btn btn-warning" onclick="showTab('farmers')">👨‍🌾 Add Farmer</button>
+                    </div>
+                </div>
+
+                <h4 style="color: #2d5a27; margin-bottom: 1rem;">📋 Recent Activities</h4>
+                <div id="recentActivities" class="cards-grid">
+                    <!-- Activities will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Farmers Tab -->
+            <div id="farmers" class="tab-content">
+                <h3 style="margin-bottom: 1.5rem; color: #2d5a27;">👨‍🌾 Farmer Management</h3>
+                
+                <div class="alert alert-success" id="farmerAlert">Farmer added successfully!</div>
+                
+                <div class="form-container">
+                    <h4 style="color: #2d5a27; margin-bottom: 1rem;">➕ Add New Farmer</h4>
+                    <form id="farmerForm" class="form-grid">
+                        <div class="form-group">
+                            <label for="farmerName">👤 Farmer Name</label>
+                            <input type="text" id="farmerName" required placeholder="Enter farmer name">
+                        </div>
+                        <div class="form-group">
+                            <label for="farmerPhone">📞 Phone Number</label>
+                            <input type="tel" id="farmerPhone" required placeholder="+91XXXXXXXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label for="farmerLocation">📍 Location</label>
+                            <input type="text" id="farmerLocation" required placeholder="Village, District">
+                        </div>
+                        <div class="form-group">
+                            <label for="farmSize">🌾 Farm Size (acres)</label>
+                            <input type="number" id="farmSize" required placeholder="0.0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="primaryCrop">🌱 Primary Crop</label>
+                            <select id="primaryCrop" required>
+                                <option value="">Select Crop</option>
+                                <option value="rice">🌾 Rice</option>
+                                <option value="wheat">🌾 Wheat</option>
+                                <option value="cotton">🌸 Cotton</option>
+                                <option value="sugarcane">🎋 Sugarcane</option>
+                                <option value="vegetables">🥬 Vegetables</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="language">🗣️ Language</label>
+                            <select id="language" required>
+                                <option value="">Select Language</option>
+                                <option value="hindi">Hindi</option>
+                                <option value="marathi">Marathi</option>
+                                <option value="english">English</option>
+                            </select>
+                        </div>
+                    </form>
+                    <button type="submit" form="farmerForm" class="btn btn-success">👨‍🌾 Add Farmer</button>
+                </div>
+
+                <h4 style="color: #2d5a27; margin-bottom: 1rem;">📋 Registered Farmers (<span id="farmerCount">0</span>)</h4>
+                <div id="farmersList" class="cards-grid">
+                    <!-- Farmers will be loaded here -->
+                </div>
+            </div>
+
+            <!-- SMS Tab -->
+            <div id="sms" class="tab-content">
+                <h3 style="margin-bottom: 1.5rem; color: #2d5a27;">📱 Send SMS to Farmers</h3>
+                
+                <div class="alert alert-success" id="smsAlert">SMS sent successfully!</div>
+                
+                <div class="sms-compose">
+                    <div class="form-group">
+                        <label for="smsTemplate">📋 Message Template</label>
+                        <select id="smsTemplate" onchange="loadTemplate()">
+                            <option value="">Select Template</option>
+                            <option value="weather">🌦️ Weather Alert</option>
+                            <option value="crop">🌱 Crop Advisory</option>
+                            <option value="market">💰 Market Update</option>
+                            <option value="training">📚 Training Program</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="smsRecipients">👥 Send To</label>
+                        <select id="smsRecipients">
+                            <option value="all">📢 All Farmers</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="smsMessage">✍️ Message</label>
+                        <textarea id="smsMessage" rows="4" placeholder="Type your message here..." oninput="updateCounter()" maxlength="160"></textarea>
+                        <div class="char-counter">
+                            <span id="charCount">0</span>/160 characters
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-success" onclick="sendSMS()">📤 Send SMS</button>
+                </div>
+
+                <h4 style="color: #2d5a27; margin-bottom: 1rem;">📜 SMS History</h4>
+                <div id="smsHistory" class="cards-grid">
+                    <!-- SMS history will be loaded here -->
+                </div>
+            </div>
+
+            <!-- SMS Tracking Tab -->
+            <div id="tracking" class="tab-content">
+                <h3 style="margin-bottom: 1.5rem; color: #2d5a27;">📈 SMS Tracking & Analytics</h3>
+                
+                <div class="tracking-panel">
+                    <div class="tracking-title">🎯 Real-time SMS Tracking</div>
+                    <p style="color: #666; margin: 0;">Track delivery status, read receipts, and farmer responses in real-time</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalSent">0</div>
+                        <div class="stat-label">📤 Total Sent</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalDelivered">0</div>
+                        <div class="stat-label">✅ Delivered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalFailed">0</div>
+                        <div class="stat-label">❌ Failed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="responseRate">0%</div>
+                        <div class="stat-label">💬 Response Rate</div>
+                    </div>
+                </div>
+
+                <h4 style="color: #2d5a27; margin-bottom: 1rem;">📊 Detailed Tracking Report</h4>
+                <div id="trackingDetails" class="cards-grid">
+                    <!-- Tracking details will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Database Tab -->
+            <div id="database" class="tab-content">
+                <h3 style="margin-bottom: 1.5rem; color: #2d5a27;">💾 Database Management</h3>
+                
+                <div class="tracking-panel">
+                    <div class="tracking-title">💾 Database Status</div>
+                    <p style="color: #666; margin: 0;">Monitor your data storage, backup status, and system health</p>
+                </div>
+                
+                <div class="database-info">
+                    <h4 style="color: #2d5a27; margin-bottom: 1rem;">📊 Storage Information</h4>
+                    <div class="info-row">
+                        <span>📁 Total Farmers:</span>
+                        <strong id="dbFarmers">0</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>💬 SMS Records:</span>
+                        <strong id="dbSMS">0</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>📅 Last Backup:</span>
+                        <strong id="lastBackup">Never</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>💾 Storage Used:</span>
+                        <strong id="storageUsed">0 KB</strong>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <h4 style="color: #2d5a27; margin-bottom: 1rem;">🛠️ Database Operations</h4>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="backupData()">💾 Backup Data</button>
+                        <button class="btn btn-warning" onclick="exportData()">📤 Export CSV</button>
+                        <button class="btn" onclick="clearData()">🗑️ Clear All Data</button>
+                    </div>
+                </div>
+
+                <div class="database-info">
+                    <h4 style="color: #2d5a27; margin-bottom: 1rem;">🔍 Data Preview</h4>
+                    <div id="dataPreview">
+                        <p style="color: #666;">Select a data type to preview...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database Management System
+        class FarmAidDB {
+            constructor() {
+                this.ngos = JSON.parse(localStorage.getItem('farmaid_ngos')) || [];
+                this.farmers = JSON.parse(localStorage.getItem('farmaid_farmers')) || [];
+                this.smsHistory = JSON.parse(localStorage.getItem('farmaid_sms')) || [];
+                this.currentNGO = JSON.parse(localStorage.getItem('farmaid_current_ngo')) || null;
+                
+                if (this.farmers.length === 0) {
+                    this.initSampleData();
+                }
+            }
+
+            initSampleData() {
+                this.farmers = [
+                    {
+                        id: 1,
+                        name: "Ramesh Patil",
+                        phone: "+919876543210",
+                        location: "Nashik, Maharashtra",
+                        farmSize: 5,
+                        primaryCrop: "sugarcane",
+                        language: "marathi",
+                        registeredDate: "2025-09-10"
+                    },
+                    {
+                        id: 2,
+                        name: "Sunita Sharma",
+                        phone: "+919876543211",
+                        location: "Pune, Maharashtra",
+                        farmSize: 3.5,
+                        primaryCrop: "vegetables",
+                        language: "hindi",
+                        registeredDate: "2025-09-12"
+                    }
+                ];
+                
+                this.smsHistory = [
+                    {
+                        id: 1,
+                        message: "Weather Alert: Heavy rain expected. Protect your crops!",
+                        recipients: [1, 2],
+                        status: "delivered",
+                        deliveryRate: 100,
+                        sentAt: "2025-09-13T08:30:00",
+                        trackingId: "TRK001",
+                        responses: 1
+                    },
+                    {
+                        id: 2,
+                        message: "Market Update: Cotton prices increased by 12% this week.",
+                        recipients: [1],
+                        status: "delivered",
+                        deliveryRate: 100,
+                        sentAt: "2025-09-12T15:20:00",
+                        trackingId: "TRK002",
+                        responses: 0
+                    }
+                ];
+                
+                this.saveAll();
+            }
+
+            // NGO Management
+            registerNGO(ngoData) {
+                const existingNGO = this.ngos.find(n => n.email === ngoData.email);
+                if (existingNGO) {
+                    throw new Error('NGO already registered with this email');
+                }
+                
+                const newNGO = {
+                    id: this.ngos.length + 1,
+                    ...ngoData,
+                    registeredAt: new Date().toISOString(),
+                    isActive: true
+                };
+                
+                this.ngos.push(newNGO);
+                this.saveNGOs();
+                return newNGO;
+            }
+
+            loginNGO(email, password) {
+                const ngo = this.ngos.find(n => n.email === email && n.password === password);
+                if (!ngo) {
+                    throw new Error('Invalid credentials');
+                }
+                
+                this.currentNGO = ngo;
+                localStorage.setItem('farmaid_current_ngo', JSON.stringify(ngo));
+                return ngo;
+            }
+
+            logout() {
+                this.currentNGO = null;
+                localStorage.removeItem('farmaid_current_ngo');
+            }
+
+            // Farmer Management
+            addFarmer(farmerData) {
+                const newFarmer = {
+                    id: this.farmers.length + 1,
+                    ...farmerData,
+                    registeredDate: new Date().toISOString().split('T')[0],
+                    ngoId: this.currentNGO.id
+                };
+                
+                this.farmers.push(newFarmer);
+                this.saveFarmers();
+                return newFarmer;
+            }
+
+            getFarmers() {
+                return this.farmers.filter(f => f.ngoId === this.currentNGO?.id || !f.ngoId);
+            }
+
+            // SMS Management
+            sendSMS(smsData) {
+                const trackingId = 'TRK' + String(Date.now()).slice(-6);
+                const newSMS = {
+                    id: this.smsHistory.length + 1,
+                    ...smsData,
+                    sentAt: new Date().toISOString(),
+                    ngoId: this.currentNGO.id,
+                    trackingId: trackingId,
+                    responses: 0,
+                    deliveryDetails: smsData.recipients.map(id => ({
+                        farmerId: id,
+                        status: Math.random() > 0.1 ? 'delivered' : 'failed',
+                        timestamp: new Date().toISOString(),
+                        attempts: 1
+                    }))
+                };
+                
+                // Calculate delivery rate
+                const delivered = newSMS.deliveryDetails.filter(d => d.status === 'delivered').length;
+                newSMS.deliveryRate = Math.round((delivered / newSMS.recipients.length) * 100);
+                newSMS.status = newSMS.deliveryRate > 90 ? 'delivered' : 'partial';
+                
+                this.smsHistory.push(newSMS);
+                this.saveSMS();
+                return newSMS;
+            }
+
+            getSMSHistory() {
+                return this.smsHistory
+                    .filter(s => s.ngoId === this.currentNGO?.id)
+                    .sort((a, b) => new Date(b.sentAt) - new Date(a.sentAt));
+            }
+
+            // Analytics
+            getAnalytics() {
+                const farmers = this.getFarmers();
+                const smsHistory = this.getSMSHistory();
+                const today = new Date().toDateString();
+                const todaySMS = smsHistory.filter(s => new Date(s.sentAt).toDateString() === today);
+                
+                const totalSent = smsHistory.reduce((sum, sms) => sum + sms.recipients.length, 0);
+                const totalDelivered = smsHistory.reduce((sum, sms) => 
+                    sum + Math.floor(sms.recipients.length * (sms.deliveryRate / 100)), 0);
+                const totalResponses = smsHistory.reduce((sum, sms) => sum + (sms.responses || 0), 0);
+                
+                return {
+                    totalFarmers: farmers.length,
+                    todaySMS: todaySMS.length,
+                    totalMessages: smsHistory.length,
+                    deliveryRate: totalSent > 0 ? Math.round((totalDelivered / totalSent) * 100) : 0,
+                    totalSent: totalSent,
+                    totalDelivered: totalDelivered,
+                    totalFailed: totalSent - totalDelivered,
+                    responseRate: totalSent > 0 ? Math.round((totalResponses / totalSent) * 100) : 0
+                };
+            }
+
+            // Database Operations
+            getStorageInfo() {
+                const data = {
+                    farmers: this.farmers,
+                    sms: this.smsHistory,
+                    ngos: this.ngos
+                };
+                const jsonString = JSON.stringify(data);
+                const sizeInBytes = new Blob([jsonString]).size;
+                
+                return {
+                    farmersCount: this.farmers.length,
+                    smsCount: this.smsHistory.length,
+                    storageUsed: Math.round(sizeInBytes / 1024) + ' KB',
+                    lastBackup: localStorage.getItem('farmaid_last_backup') || 'Never'
+                };
+            }
+
+            backupData() {
+                const timestamp = new Date().toISOString();
+                const backupData = {
+                    farmers: this.farmers,
+                    smsHistory: this.smsHistory,
+                    ngos: this.ngos,
+                    backupTime: timestamp
+                };
+                
+                localStorage.setItem('farmaid_backup', JSON.stringify(backupData));
+                localStorage.setItem('farmaid_last_backup', timestamp);
+                return timestamp;
+            }
+
+            exportCSV() {
+                const farmers = this.getFarmers();
+                let csv = 'Name,Phone,Location,Farm Size,Crop,Language,Registered Date\n';
+                
+                farmers.forEach(farmer => {
+                    csv += `${farmer.name},${farmer.phone},${farmer.location},${farmer.farmSize},${farmer.primaryCrop},${farmer.language},${farmer.registeredDate}\n`;
+                });
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'farmaid_farmers_' + new Date().toISOString().split('T')[0] + '.csv';
+                a.click();
+                window.URL.revokeObjectURL(url);
+            }
+
+            clearAllData() {
+                if (confirm('⚠️ This will delete ALL data. Are you sure?')) {
+                    localStorage.clear();
+                    window.location.reload();
+                }
+            }
+
+            // Save methods
+            saveNGOs() {
+                localStorage.setItem('farmaid_ngos', JSON.stringify(this.ngos));
+            }
+
+            saveFarmers() {
+                localStorage.setItem('farmaid_farmers', JSON.stringify(this.farmers));
+            }
+
+            saveSMS() {
+                localStorage.setItem('farmaid_sms', JSON.stringify(this.smsHistory));
+            }
+
+            saveAll() {
+                this.saveNGOs();
+                this.saveFarmers();
+                this.saveSMS();
+            }
+        }
+
+        // Initialize Database
+        const db = new FarmAidDB();
+
+        // Authentication Functions
+        function showLogin() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('registerScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('registerScreen').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('registerScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            // Set NGO name in header
+            if (db.currentNGO) {
+                document.getElementById('ngoName').textContent = db.currentNGO.name;
+            }
+            
+            loadDashboard();
+        }
+
+        // Login Form
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                db.loginNGO(email, password);
+                showApp();
+            } catch (error) {
+                showAlert('loginError', error.message, 'danger');
+            }
+        });
+
+        // Register Form
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const ngoData = {
+                name: document.getElementById('ngoName').value,
+                email: document.getElementById('ngoEmail').value,
+                phone: document.getElementById('ngoPhone').value,
+                region: document.getElementById('ngoRegion').value,
+                password: document.getElementById('registerPassword').value
+            };
+            
+            try {
+                db.registerNGO(ngoData);
+                showAlert('registerSuccess', 'NGO registered successfully! Please login.', 'success');
+                setTimeout(() => {
+                    this.reset();
+                    showLogin();
+                }, 2000);
+            } catch (error) {
+                showAlert('registerError', error.message, 'danger');
+            }
+        });
+
+        // Logout
+        function logout() {
+            db.logout();
+            showLogin();
+        }
+
+        // Tab Management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            switch(tabName) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'farmers':
+                    loadFarmers();
+                    break;
+                case 'sms':
+                    loadSMSTab();
+                    break;
+                case 'tracking':
+                    loadTracking();
+                    break;
+                case 'database':
+                    loadDatabase();
+                    break;
+            }
+        }
+
+        // Dashboard Functions
+        function loadDashboard() {
+            const analytics = db.getAnalytics();
+            
+            document.getElementById('totalFarmers').textContent = analytics.totalFarmers;
+            document.getElementById('todaySMS').textContent = analytics.todaySMS;
+            document.getElementById('deliveryRate').textContent = analytics.deliveryRate + '%';
+            document.getElementById('totalMessages').textContent = analytics.totalMessages;
+
+            loadRecentActivities();
+        }
+
+        function loadRecentActivities() {
+            const container = document.getElementById('recentActivities');
+            const recentSMS = db.getSMSHistory().slice(0, 3);
+            
+            container.innerHTML = recentSMS.map(sms => {
+                const sentTime = new Date(sms.sentAt).toLocaleString();
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📱 SMS Sent</div>
+                            <span class="status-badge status-${sms.status}">${sms.status}</span>
+                        </div>
+                        <p><strong>Recipients:</strong> ${sms.recipients.length} farmers</p>
+                        <p><strong>Delivery:</strong> ${sms.deliveryRate}%</p>
+                        <p><strong>Time:</strong> ${sentTime}</p>
+                        <p style="color: #666; font-size: 0.9rem; margin-top: 0.5rem;">
+                            "${sms.message.substring(0, 60)}..."
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Farmers Functions
+        function loadFarmers() {
+            const farmers = db.getFarmers();
+            document.getElementById('farmerCount').textContent = farmers.length;
+            
+            const container = document.getElementById('farmersList');
+            container.innerHTML = farmers.map(farmer => `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">👨‍🌾 ${farmer.name}</div>
+                    </div>
+                    <p><strong>📞 Phone:</strong> ${farmer.phone}</p>
+                    <p><strong>📍 Location:</strong> ${farmer.location}</p>
+                    <p><strong>🌾 Farm:</strong> ${farmer.farmSize} acres</p>
+                    <p><strong>🌱 Crop:</strong> ${farmer.primaryCrop}</p>
+                    <p><strong>🗣️ Language:</strong> ${farmer.language}</p>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-success" onclick="quickSMS(${farmer.id})" style="font-size: 0.8rem; padding: 8px 16px;">📱 SMS</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Farmer Form
+        document.getElementById('farmerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const farmerData = {
+                name: document.getElementById('farmerName').value,
+                phone: document.getElementById('farmerPhone').value,
+                location: document.getElementById('farmerLocation').value,
+                farmSize: parseFloat(document.getElementById('farmSize').value),
+                primaryCrop: document.getElementById('primaryCrop').value,
+                language: document.getElementById('language').value
+            };
+
+            try {
+                db.addFarmer(farmerData);
+                showAlert('farmerAlert', 'Farmer added successfully!', 'success');
+                this.reset();
+                loadFarmers();
+            } catch (error) {
+                showAlert('farmerAlert', 'Error: ' + error.message, 'danger');
+            }
+        });
+
+        // SMS Functions
+        function loadSMSTab() {
+            populateRecipients();
+            loadSMSHistory();
+        }
+
+        function populateRecipients() {
+            const farmers = db.getFarmers();
+            const select = document.getElementById('smsRecipients');
+            
+            select.innerHTML = '<option value="all">📢 All Farmers</option>' +
+                farmers.map(f => `<option value="${f.id}">👨‍🌾 ${f.name} (${f.location})</option>`).join('');
+        }
+
+        function loadTemplate() {
+            const template = document.getElementById('smsTemplate').value;
+            const messageField = document.getElementById('smsMessage');
+            
+            const templates = {
+                weather: "🌦️ Weather Alert: Heavy rain expected in next 24 hours. Please protect your crops and secure livestock. Stay safe! - FarmAid NGO",
+                crop: "🌱 Crop Advisory: Perfect time for fertilizer application. Visit nearest agricultural center for guidance on best practices. - FarmAid NGO",
+                market: "💰 Market Update: Current prices favorable for your produce. Consider selling now for better profits. Contact us for details. - FarmAid",
+                training: "📚 Training Program: Join our workshop on modern farming techniques. Free registration. Contact us for dates and venue. - FarmAid NGO"
+            };
+            
+            if (templates[template]) {
+                messageField.value = templates[template];
+                updateCounter();
+            }
+        }
+
+        function updateCounter() {
+            const message = document.getElementById('smsMessage').value;
+            const counter = document.getElementById('charCount');
+            counter.textContent = message.length;
+            
+            if (message.length > 140) {
+                counter.style.color = '#dc3545';
+            } else if (message.length > 120) {
+                counter.style.color = '#ffc107';
+            } else {
+                counter.style.color = '#666';
+            }
+        }
+
+        function sendSMS() {
+            const message = document.getElementById('smsMessage').value;
+            const recipientValue = document.getElementById('smsRecipients').value;
+            
+            if (!message.trim()) {
+                showAlert('smsAlert', 'Please enter a message', 'danger');
+                return;
+            }
+
+            let recipients = [];
+            if (recipientValue === 'all') {
+                recipients = db.getFarmers().map(f => f.id);
+            } else {
+                recipients = [parseInt(recipientValue)];
+            }
+
+            if (recipients.length === 0) {
+                showAlert('smsAlert', 'No farmers found to send SMS', 'danger');
+                return;
+            }
+
+            try {
+                const smsData = {
+                    message: message,
+                    recipients: recipients,
+                    status: 'sent'
+                };
+                
+                const result = db.sendSMS(smsData);
+                showAlert('smsAlert', `SMS sent successfully to ${recipients.length} farmers! Tracking ID: ${result.trackingId}`, 'success');
+                
+                // Reset form
+                document.getElementById('smsMessage').value = '';
+                document.getElementById('smsTemplate').value = '';
+                updateCounter();
+                
+                loadSMSHistory();
+            } catch (error) {
+                showAlert('smsAlert', 'Error sending SMS: ' + error.message, 'danger');
+            }
+        }
+
+        function loadSMSHistory() {
+            const container = document.getElementById('smsHistory');
+            const history = db.getSMSHistory().slice(0, 5);
+            
+            container.innerHTML = history.map(sms => {
+                const sentTime = new Date(sms.sentAt).toLocaleString();
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📱 SMS #${sms.trackingId}</div>
+                            <span class="status-badge status-${sms.status}">${sms.status}</span>
+                        </div>
+                        <p><strong>Recipients:</strong> ${sms.recipients.length} farmers</p>
+                        <p><strong>Delivery Rate:</strong> ${sms.deliveryRate}%</p>
+                        <p><strong>Sent:</strong> ${sentTime}</p>
+                        <p style="background: #f8f9fa; padding: 8px; border-radius: 5px; margin-top: 0.5rem; font-size: 0.9rem;">
+                            "${sms.message}"
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function quickSMS(farmerId) {
+            showTab('sms');
+            document.getElementById('smsRecipients').value = farmerId;
+        }
+
+        // Tracking Functions
+        function loadTracking() {
+            const analytics = db.getAnalytics();
+            
+            document.getElementById('totalSent').textContent = analytics.totalSent;
+            document.getElementById('totalDelivered').textContent = analytics.totalDelivered;
+            document.getElementById('totalFailed').textContent = analytics.totalFailed;
+            document.getElementById('responseRate').textContent = analytics.responseRate + '%';
+
+            loadTrackingDetails();
+        }
+
+        function loadTrackingDetails() {
+            const container = document.getElementById('trackingDetails');
+            const smsHistory = db.getSMSHistory().slice(0, 10);
+            
+            container.innerHTML = smsHistory.map(sms => {
+                const sentTime = new Date(sms.sentAt).toLocaleString();
+                const farmers = db.getFarmers();
+                
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🎯 Tracking: ${sms.trackingId}</div>
+                            <span class="status-badge status-${sms.status}">${sms.status}</span>
+                        </div>
+                        <p><strong>📱 Message:</strong> "${sms.message.substring(0, 50)}..."</p>
+                        <p><strong>👥 Recipients:</strong> ${sms.recipients.length} farmers</p>
+                        <p><strong>✅ Delivered:</strong> ${sms.deliveryRate}%</p>
+                        <p><strong>💬 Responses:</strong> ${sms.responses || 0}</p>
+                        <p><strong>⏰ Sent:</strong> ${sentTime}</p>
+                        <div style="margin-top: 0.5rem;">
+                            ${sms.deliveryDetails ? sms.deliveryDetails.slice(0, 3).map(detail => {
+                                const farmer = farmers.find(f => f.id === detail.farmerId);
+                                return `<small style="display: block; color: #666;">
+                                    📱 ${farmer ? farmer.name : 'Unknown'}: ${detail.status}
+                                </small>`;
+                            }).join('') : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Database Functions
+        function loadDatabase() {
+            const info = db.getStorageInfo();
+            
+            document.getElementById('dbFarmers').textContent = info.farmersCount;
+            document.getElementById('dbSMS').textContent = info.smsCount;
+            document.getElementById('lastBackup').textContent = new Date(info.lastBackup).toLocaleString();
+            document.getElementById('storageUsed').textContent = info.storageUsed;
+        }
+
+        function backupData() {
+            try {
+                const timestamp = db.backupData();
+                showAlert('smsAlert', 'Data backed up successfully!', 'success');
+                loadDatabase();
+            } catch (error) {
+                showAlert('smsAlert', 'Backup failed: ' + error.message, 'danger');
+            }
+        }
+
+        function exportData() {
+            try {
+                db.exportCSV();
+                showAlert('smsAlert', 'Data exported successfully!', 'success');
+            } catch (error) {
+                showAlert('smsAlert', 'Export failed: ' + error.message, 'danger');
+            }
+        }
+
+        function clearData() {
+            db.clearAllData();
+        }
+
+        // Utility Functions
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 4000);
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            if (db.currentNGO) {
+                showApp();
+            } else {
+                showLogin();
+            }
+        });
+    </script>
+</body>
+</html>
